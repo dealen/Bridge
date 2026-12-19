@@ -1,0 +1,143 @@
+.training-editor-page {
+    max-width: 52rem;
+    margin: 0 auto;
+    padding-bottom: 2rem;
+}
+
+.training-editor-page > a {
+    display: inline-block;
+    margin-bottom: 0.75rem;
+}
+
+.training-editor-section {
+    margin-top: 1rem;
+    padding: 1rem;
+    background: #fff;
+    border: 1px solid #dce3ea;
+    border-radius: 10px;
+}
+
+.training-editor-section h3 {
+    margin-top: 0;
+    color: #1a3a5c;
+    font-size: 1.15rem;
+}
+
+.training-editor-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+}
+
+.training-editor-grid label {
+    display: grid;
+    gap: 0.3rem;
+    color: #1a3a5c;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.training-editor-wide {
+    grid-column: 1 / -1;
+}
+
+.training-editor-grid input,
+.training-editor-grid textarea {
+    width: 100%;
+    min-height: 44px;
+    padding: 0.6rem;
+    border: 1px solid #9db7d2;
+    border-radius: 5px;
+    font: inherit;
+    font-weight: 400;
+    box-sizing: border-box;
+}
+
+.training-editor-primary,
+.training-editor-actions button,
+.training-editor-import,
+.training-editor-train,
+.training-editor-list button {
+    min-height: 44px;
+    padding: 0.6rem 0.8rem;
+    border: 1px solid #9db7d2;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.training-editor-primary,
+.training-editor-train {
+    display: block;
+    margin-top: 1rem;
+    color: #fff;
+    background: #1b6ec2;
+    border-color: #1861ac;
+    text-align: center;
+    text-decoration: none;
+}
+
+.training-editor-list-header,
+.training-editor-actions,
+.training-editor-list li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.training-editor-list-header {
+    flex-wrap: wrap;
+}
+
+.training-editor-actions {
+    flex-wrap: wrap;
+}
+
+.training-editor-actions button,
+.training-editor-import {
+    color: #1a3a5c;
+    background: #f4f8ff;
+}
+
+.training-editor-list {
+    margin: 1rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.training-editor-list li {
+    padding: 0.75rem 0;
+    border-top: 1px solid #dce3ea;
+}
+
+.training-editor-list li div {
+    display: grid;
+    gap: 0.25rem;
+}
+
+.training-editor-list li span {
+    color: #66788a;
+    font-size: 0.85rem;
+}
+
+.training-editor-list .training-editor-delete {
+    flex-shrink: 0;
+    color: #9b1c1c;
+    background: #fff5f5;
+    border-color: #d9a4a4;
+}
+
+@media (max-width: 600px) {
+    .training-editor-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .training-editor-wide {
+        grid-column: auto;
+    }
+
+    .training-editor-list li {
+        align-items: flex-start;
+    }
+}

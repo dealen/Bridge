@@ -4,10 +4,15 @@ public sealed class TrainingSession
 {
     private readonly IReadOnlyList<TrainingExercise> _exercises;
     private readonly List<TrainingAnswer> _answers;
+    private readonly TimeProvider _timeProvider;
 
-    public TrainingSession(IReadOnlyList<TrainingExercise> exercises, TrainingSessionState? state = null)
+    public TrainingSession(
+        IReadOnlyList<TrainingExercise> exercises,
+        TrainingSessionState? state = null,
+        TimeProvider? timeProvider = null)
     {
         ArgumentNullException.ThrowIfNull(exercises);
+        _timeProvider = timeProvider ?? TimeProvider.System;
         if (exercises.Count == 0)
             throw new ArgumentException("Training session requires at least one exercise.", nameof(exercises));
 
@@ -43,7 +48,12 @@ public sealed class TrainingSession
         var answer = new TrainingAnswer(
             exercise.Id,
             selectedAnswer,
-            selectedAnswer == exercise.CorrectAnswer);
+            selectedAnswer == exercise.CorrectAnswer)
+        {
+            CatalogId = exercise.CatalogId,
+            Topic = exercise.Topic,
+            AnsweredAtUtc = _timeProvider.GetUtcNow()
+        };
         _answers.Add(answer);
         HasAnsweredCurrent = true;
         if (answer.IsCorrect)
@@ -71,8 +81,15 @@ public sealed class TrainingSession
         _answers.Clear();
     }
 
-    public TrainingSessionState CreateSnapshot() =>
-        new(CurrentIndex, Score, HasAnsweredCurrent, _answers.ToArray());
+    public TrainingSessionState CreateSnapshot() => new(
+        CurrentIndex,
+        Score,
+        HasAnsweredCurrent,
+        _answers.ToArray())
+    {
+        CatalogId = _exercises[0].CatalogId,
+        ExerciseIds = _exercises.Select(exercise => exercise.Id).ToArray()
+    };
 
     private void ValidateRestoredState(TrainingSessionState state)
     {
@@ -88,6 +105,12 @@ public sealed class TrainingSession
         int expectedAnswerCount = CurrentIndex + (HasAnsweredCurrent ? 1 : 0);
         if (_answers.Count != expectedAnswerCount || Score != _answers.Count(answer => answer.IsCorrect))
             throw new InvalidDataException("Invalid training session state.");
+
+        if (state.ExerciseIds is { Count: > 0 } &&
+            !state.ExerciseIds.SequenceEqual(_exercises.Select(exercise => exercise.Id)))
+        {
+            throw new InvalidDataException("Training session exercises do not match the snapshot.");
+        }
 
         for (int index = 0; index < _answers.Count; index++)
         {

@@ -70,6 +70,16 @@ jobs:
           $baseHref = "<base href=""/$repoName/"" />"
           (Get-Content $file) -replace '<base href="/" />', $baseHref | Set-Content $file
 
+      - name: Create SPA route entry points
+        shell: pwsh
+        run: |
+          $routes = @('trening', 'trening/edytor')
+          foreach ($route in $routes) {
+            $directory = Join-Path 'publish/wwwroot' $route
+            New-Item -ItemType Directory -Force $directory | Out-Null
+            Copy-Item 'publish/wwwroot/index.html' (Join-Path $directory 'index.html')
+          }
+
       - name: Add .nojekyll
         shell: pwsh
         run: New-Item -ItemType File -Path publish/wwwroot/.nojekyll -Force
