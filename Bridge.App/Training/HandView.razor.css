@@ -1,0 +1,28 @@
+.training-hand {
+    display: grid;
+    gap: 0.45rem;
+    margin: 1rem 0;
+    padding: 1rem;
+    background: #f5f7fa;
+    border: 1px solid #e1e7ed;
+    border-radius: 8px;
+    font-size: 1.25rem;
+}
+
+.training-hand-row {
+    display: grid;
+    grid-template-columns: 2rem 1fr;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.training-suit {
+    font-size: 1.5rem;
+    text-align: center;
+}
+
+.training-ranks {
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    white-space: nowrap;
+}

@@ -49,6 +49,14 @@ Suit symbols are coloured: ♥ ♦ in red, ♠ ♣ in black.
 
 ---
 
+## Bidding training
+
+The `/trening` route contains a separate mobile-friendly training module with 12 opening-bid exercises. Each answer includes an explanation, and the session progress is saved in browser `localStorage` under `bridge-training-progress-v1`.
+
+The first content pack uses a simplified natural system: opening a suit from 12 HCP, 1NT = 15–17 HCP, 2NT = 20–21 HCP, and 2♣ = 22+ HCP. NT openings require a balanced hand. It is a training assumption, not a complete bidding system.
+
+---
+
 ## Regenerating the JSON (Bridge.Converter)
 
 Run this when the source HTML files change.
@@ -144,6 +152,7 @@ Bridge.slnx
 │   ├── Services/
 │   │   ├── BridgeDataService.cs  Loads and caches JSON via HttpClient
 │   │   └── TreeFilterHelper.cs   Filter + ancestor-expansion logic
+│   ├── Training/                 Opening-bid exercises, session logic and mobile UI
 │   └── wwwroot/data/
 │       ├── system.json        Generated from System_ania.html
 │       └── dwustronny.json    Generated from dwustronny_ania.html
