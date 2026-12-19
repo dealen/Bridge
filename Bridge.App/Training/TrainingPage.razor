@@ -1,0 +1,148 @@
+@page "/trening"
+@using Bridge.App.Training
+@inject ITrainingProgressStore ProgressStore
+
+<PageTitle>Trening licytacji</PageTitle>
+
+<div class="training-page">
+    <h2 class="page-heading">Trening otwarcia</h2>
+    <p class="training-intro">Wybierz pierwszą odzywkę i sprawdź, dlaczego jest poprawna.</p>
+
+    <details class="training-rules">
+        <summary>Założenia treningu</summary>
+        <p>Uproszczony system naturalny: otwarcie w kolor od 12 PC, 1BA = 15–17 PC, 2BA = 20–21 PC, 2♣ = 22+ PC. Otwarcia w kolor wymagają odpowiedniej długości, a 1BA i 2BA zrównoważonego układu.</p>
+    </details>
+
+    @if (_errorMessage is not null)
+    {
+        <p class="error-text" role="alert">@_errorMessage</p>
+    }
+
+    @if (_session is null)
+    {
+        if (_errorMessage is null)
+        {
+            <p class="loading-text">Ładowanie treningu...</p>
+        }
+    }
+    else if (_session.IsCompleted)
+    {
+        <section class="training-card training-summary">
+            <h3>Trening ukończony</h3>
+            <p class="training-score">@_session.Score / @_session.ExerciseCount</p>
+            <p>Poprawnych odpowiedzi: @_session.Score na @_session.ExerciseCount.</p>
+            <button type="button" class="training-next" @onclick="RestartAsync">Rozwiąż ponownie</button>
+        </section>
+    }
+    else
+    {
+        TrainingExercise exercise = _session.CurrentExercise!;
+        <div class="training-progress">
+            <span>Pytanie @(_session.CurrentIndex + 1) z @_session.ExerciseCount</span>
+            <span>Wynik: @_session.Score</span>
+        </div>
+        <progress max="@_session.ExerciseCount" value="@_session.Answers.Count" aria-label="Postęp treningu"></progress>
+
+        <section class="training-card">
+            <span class="training-difficulty">@exercise.Difficulty</span>
+            <h3>@exercise.Title</h3>
+            <p>@exercise.Instruction</p>
+            <HandView Hand="exercise.Hand" />
+
+            @if (!_session.HasAnsweredCurrent)
+            {
+                <div class="training-options" aria-label="Dostępne odzywki">
+                    @foreach (string option in exercise.Options)
+                    {
+                        <button type="button" class="training-bid" @onclick="() => AnswerAsync(option)">@option</button>
+                    }
+                </div>
+            }
+            else
+            {
+                TrainingAnswer answer = _session.Answers[^1];
+                <div class="training-feedback @(answer.IsCorrect ? "correct" : "incorrect")" role="status">
+                    @if (answer.IsCorrect)
+                    {
+                        <strong>Dobrze! Poprawna odpowiedź to @exercise.CorrectAnswer.</strong>
+                    }
+                    else
+                    {
+                        <strong>Twoja odpowiedź: @answer.SelectedAnswer. Poprawna odpowiedź: @exercise.CorrectAnswer.</strong>
+                    }
+                    <p>@exercise.Explanation</p>
+                    <button type="button" class="training-next" @onclick="MoveNextAsync">
+                        @(_session.CurrentIndex == _session.ExerciseCount - 1 ? "Zobacz wynik" : "Dalej")
+                    </button>
+                </div>
+            }
+        </section>
+
+        <button type="button" class="training-reset" @onclick="RestartAsync">Zacznij od nowa</button>
+    }
+</div>
+
+@code {
+    private TrainingSession? _session;
+    private string? _errorMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            TrainingSessionState? savedState = await ProgressStore.LoadAsync();
+            _session = new TrainingSession(TrainingCatalog.OpeningBids, savedState);
+        }
+        catch (InvalidDataException)
+        {
+            _session = new TrainingSession(TrainingCatalog.OpeningBids);
+        }
+        catch (Exception ex)
+        {
+            _errorMessage = $"Błąd ładowania treningu: {ex.Message}";
+        }
+    }
+
+    private async Task AnswerAsync(string option)
+    {
+        if (_session is null || _session.HasAnsweredCurrent || _session.IsCompleted)
+            return;
+
+        _session.AnswerCurrent(option);
+        await SaveAsync();
+    }
+
+    private async Task MoveNextAsync()
+    {
+        if (_session is null || !_session.HasAnsweredCurrent || _session.IsCompleted)
+            return;
+
+        _session.MoveNext();
+        await SaveAsync();
+    }
+
+    private async Task RestartAsync()
+    {
+        if (_session is null)
+            return;
+
+        _session.Restart();
+        await SaveAsync();
+    }
+
+    private async Task SaveAsync()
+    {
+        if (_session is null)
+            return;
+
+        try
+        {
+            await ProgressStore.SaveAsync(_session.CreateSnapshot());
+            _errorMessage = null;
+        }
+        catch (Exception ex)
+        {
+            _errorMessage = $"Nie udało się zapisać postępu: {ex.Message}";
+        }
+    }
+}

@@ -1,0 +1,30 @@
+@using Bridge.App.Training
+
+<div class="training-hand" aria-label="Twoja ręka">
+    @foreach (Suit suit in Suits)
+    {
+        <div class="training-hand-row">
+            <span class="training-suit @SuitCssClass(suit)" aria-hidden="true">@SuitSymbol(suit)</span>
+            <span class="training-ranks">@(Hand.TryGetValue(suit, out string? ranks) ? ranks : "")</span>
+        </div>
+    }
+</div>
+
+@code {
+    private static readonly Suit[] Suits = [Suit.Spades, Suit.Hearts, Suit.Diamonds, Suit.Clubs];
+
+    [Parameter, EditorRequired]
+    public IReadOnlyDictionary<Suit, string> Hand { get; set; } = new Dictionary<Suit, string>();
+
+    private static string SuitSymbol(Suit suit) => suit switch
+    {
+        Suit.Spades => "♠",
+        Suit.Hearts => "♥",
+        Suit.Diamonds => "♦",
+        Suit.Clubs => "♣",
+        _ => throw new ArgumentOutOfRangeException(nameof(suit))
+    };
+
+    private static string SuitCssClass(Suit suit) =>
+        suit is Suit.Hearts or Suit.Diamonds ? "suit-red" : "suit-black";
+}

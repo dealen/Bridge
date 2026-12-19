@@ -29,6 +29,11 @@
     <Compile Include="..\Bridge.App\Services\TreeFilterHelper.cs" Link="Services\TreeFilterHelper.cs" />
     <Compile Include="..\Bridge.App\Services\TreeMutator.cs" Link="Services\TreeMutator.cs" />
     <Compile Include="..\Bridge.App\Services\TreeEditService.cs" Link="Services\TreeEditService.cs" />
+    <Compile Include="..\Bridge.App\Training\TrainingModels.cs" Link="Training\TrainingModels.cs" />
+    <Compile Include="..\Bridge.App\Training\TrainingSession.cs" Link="Training\TrainingSession.cs" />
+    <Compile Include="..\Bridge.App\Training\TrainingExerciseValidator.cs" Link="Training\TrainingExerciseValidator.cs" />
+    <Compile Include="..\Bridge.App\Training\TrainingCatalog.cs" Link="Training\TrainingCatalog.cs" />
+    <Compile Include="..\Bridge.App\Training\TrainingProgressStore.cs" Link="Training\TrainingProgressStore.cs" />
   </ItemGroup>
 
 </Project>

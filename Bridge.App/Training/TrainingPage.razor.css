@@ -1,0 +1,159 @@
+.training-page {
+    max-width: 44rem;
+    margin: 0 auto;
+    padding-bottom: 2rem;
+}
+
+.training-intro {
+    color: #555;
+    margin-bottom: 0.75rem;
+}
+
+.training-rules {
+    margin-bottom: 1rem;
+    padding: 0.75rem;
+    background: #f5f7fa;
+    border-radius: 6px;
+    font-size: 0.9rem;
+}
+
+.training-rules summary {
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.training-rules p {
+    margin: 0.75rem 0 0;
+}
+
+.training-progress {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.4rem;
+    color: #1a3a5c;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.training-page progress {
+    width: 100%;
+    height: 0.75rem;
+    margin-bottom: 1rem;
+    accent-color: #1b6ec2;
+}
+
+.training-card {
+    padding: 1.25rem;
+    background: #fff;
+    border: 1px solid #dce3ea;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgb(26 58 92 / 8%);
+}
+
+.training-card h3 {
+    margin: 0.35rem 0 0.5rem;
+    color: #1a3a5c;
+    font-size: 1.25rem;
+}
+
+.training-difficulty {
+    color: #66788a;
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.training-options {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.625rem;
+    margin-top: 1rem;
+}
+
+.training-bid,
+.training-next,
+.training-reset {
+    min-height: 48px;
+    padding: 0.65rem 0.8rem;
+    border-radius: 6px;
+    font-size: 1.05rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.training-bid {
+    color: #1a3a5c;
+    background: #f4f8ff;
+    border: 1px solid #9db7d2;
+}
+
+.training-bid:hover,
+.training-bid:focus-visible {
+    background: #ddeeff;
+    border-color: #1b6ec2;
+}
+
+.training-feedback {
+    margin-top: 1rem;
+    padding: 1rem;
+    border: 1px solid;
+    border-radius: 8px;
+}
+
+.training-feedback.correct {
+    background: #edf7ed;
+    border-color: #8bc49a;
+}
+
+.training-feedback.incorrect {
+    background: #fff4e8;
+    border-color: #d9a45b;
+}
+
+.training-feedback p {
+    margin: 0.65rem 0 0;
+}
+
+.training-next {
+    width: 100%;
+    margin-top: 1rem;
+    color: #fff;
+    background: #1b6ec2;
+    border: 1px solid #1861ac;
+}
+
+.training-next:hover,
+.training-next:focus-visible {
+    background: #1861ac;
+}
+
+.training-reset {
+    display: block;
+    margin: 1rem auto 0;
+    color: #1a3a5c;
+    background: transparent;
+    border: 1px solid #bcd;
+    font-size: 0.9rem;
+}
+
+.training-summary {
+    text-align: center;
+}
+
+.training-score {
+    margin: 0.5rem 0;
+    color: #1b6ec2;
+    font-size: 3rem;
+    font-weight: 700;
+}
+
+@media (max-width: 480px) {
+    .training-card {
+        padding: 0.875rem;
+    }
+
+    .training-options {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
