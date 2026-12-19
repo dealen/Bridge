@@ -1,13 +1,16 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pl">
 
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Bridge.App</title>
+    <meta name="theme-color" content="#1b6ec2" />
+    <title>Bridge Training</title>
     <base href="/" />
     <link rel="stylesheet" href="lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="css/app.css" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="icon-192.png" />
     <link rel="icon" type="image/png" href="favicon.png" />
     <link href="Bridge.App.styles.css" rel="stylesheet" />
 </head>
@@ -49,6 +52,14 @@
                 return window.confirm(message);
             }
         };
+    </script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register(new URL('service-worker.js', document.baseURI))
+                    .catch(error => console.warn('Service worker registration failed.', error));
+            });
+        }
     </script>
     <script src="_framework/blazor.webassembly.js"></script>
 </body>
