@@ -1,6 +1,6 @@
 namespace Bridge.App.Training;
 
-public static class TrainingCatalog
+public static partial class TrainingCatalog
 {
     private static readonly IReadOnlyList<string> BidOptions = Array.AsReadOnly(new[]
     {

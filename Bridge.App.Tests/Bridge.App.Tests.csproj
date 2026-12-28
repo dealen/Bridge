@@ -34,6 +34,11 @@
     <Compile Include="..\Bridge.App\Training\TrainingExerciseValidator.cs" Link="Training\TrainingExerciseValidator.cs" />
     <Compile Include="..\Bridge.App\Training\TrainingCatalog.cs" Link="Training\TrainingCatalog.cs" />
     <Compile Include="..\Bridge.App\Training\TrainingProgressStore.cs" Link="Training\TrainingProgressStore.cs" />
+    <Compile Include="..\Bridge.App\Training\TrainingCatalogs.Extended.cs" Link="Training\TrainingCatalogs.Extended.cs" />
+    <Compile Include="..\Bridge.App\Training\TrainingCatalogs.Play.cs" Link="Training\TrainingCatalogs.Play.cs" />
+    <Compile Include="..\Bridge.App\Training\TrainingHistoryAnalyzer.cs" Link="Training\TrainingHistoryAnalyzer.cs" />
+    <Compile Include="..\Bridge.App\Training\TrainingHistoryStore.cs" Link="Training\TrainingHistoryStore.cs" />
+    <Compile Include="..\Bridge.App\Training\CustomTrainingStore.cs" Link="Training\CustomTrainingStore.cs" />
   </ItemGroup>
 
 </Project>

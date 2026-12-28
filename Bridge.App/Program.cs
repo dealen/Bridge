@@ -19,5 +19,8 @@ builder.Services.AddSingleton(sp =>
         sp.GetRequiredService<IBridgeDataService>(),
         sp.GetRequiredService<IJSRuntime>()));
 builder.Services.AddSingleton<ITrainingProgressStore, TrainingProgressStore>();
+builder.Services.AddSingleton<ITrainingHistoryStore, TrainingHistoryStore>();
+builder.Services.AddSingleton<ICustomTrainingStore, CustomTrainingStore>();
+builder.Services.AddSingleton<TimeProvider>(TimeProvider.System);
 
 await builder.Build().RunAsync();

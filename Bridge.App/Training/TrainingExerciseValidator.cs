@@ -29,6 +29,8 @@ public static class TrainingExerciseValidator
             RequireText(errors, prefix, exercise.Difficulty, "difficulty");
             RequireText(errors, prefix, exercise.Explanation, "explanation");
             ValidateHand(errors, prefix, exercise.Hand);
+            if (exercise.Deal is not null)
+                ValidateDeal(errors, prefix, exercise.Deal);
             ValidateAnswers(errors, prefix, exercise);
         }
 
@@ -74,6 +76,48 @@ public static class TrainingExerciseValidator
 
         if (cardCount != 13)
             errors.Add($"{prefix}: hand must contain 13 cards, found {cardCount}.");
+    }
+
+    private static void ValidateDeal(List<string> errors, string prefix, TrainingDeal deal)
+    {
+        if (deal.Hands is null || deal.Hands.Count != Enum.GetValues<Seat>().Length)
+        {
+            errors.Add($"{prefix}: deal must contain four hands.");
+            return;
+        }
+
+        var cards = new HashSet<string>(StringComparer.Ordinal);
+        foreach (TrainingHand hand in deal.Hands)
+        {
+            if (hand is null)
+            {
+                errors.Add($"{prefix}: hand cannot be null.");
+                continue;
+            }
+
+            ValidateHand(errors, $"{prefix} {hand.Seat}", hand.Cards);
+            if (hand.Cards is null)
+                continue;
+
+            foreach ((Suit suit, string ranks) in hand.Cards)
+            {
+                if (ranks is null)
+                    continue;
+                foreach (char rank in ranks)
+                {
+                    if (!cards.Add($"{suit}:{rank}"))
+                        errors.Add($"{prefix}: duplicate card '{rank}' in {suit} across the deal.");
+                }
+            }
+        }
+
+        if (deal.Hands.Any(hand => hand is null) ||
+            deal.Hands.Select(hand => hand.Seat).Distinct().Count() != Enum.GetValues<Seat>().Length)
+        {
+            errors.Add($"{prefix}: each seat must appear exactly once.");
+        }
+        if (cards.Count != 52)
+            errors.Add($"{prefix}: deal must contain 52 unique cards, found {cards.Count}.");
     }
 
     private static void ValidateAnswers(List<string> errors, string prefix, TrainingExercise exercise)

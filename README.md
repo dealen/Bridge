@@ -49,11 +49,14 @@ Suit symbols are coloured: ♥ ♦ in red, ♠ ♣ in black.
 
 ---
 
-## Bidding training
+## Training
 
-The `/trening` route contains a separate mobile-friendly training module with 12 opening-bid exercises. Each answer includes an explanation, and the session progress is saved in browser `localStorage` under `bridge-training-progress-v1`.
+The `/trening` route contains an independent mobile-friendly module with 28 exercises across opening bids, responses, rebids, competitive bidding, and guided play/lead scenarios. It does not use the bidding systems stored in the HTML/JSON viewer files. Every catalog states its own simplified natural-system assumptions, and every answer includes an explanation.
 
-The first content pack uses a simplified natural system: opening a suit from 12 HCP, 1NT = 15–17 HCP, 2NT = 20–21 HCP, and 2♣ = 22+ HCP. NT openings require a balanced hand. It is a training assumption, not a complete bidding system.
+- Session state is saved under `bridge-training-progress-v1`; cumulative answers used for reviews and topic statistics are saved under `bridge-training-history-v1`.
+- Reviews use 0, 1, 3, 7, 14, and 30-day intervals based on previous answers.
+- `/trening/edytor` provides a trainer mode for custom bidding exercises, local storage, and validated JSON export/import under `bridge-training-custom-v1`.
+- The web app manifest and service worker make the app installable and available offline after its first full load. CI creates direct entry pages for `/trening` and `/trening/edytor`.
 
 ---
 
@@ -152,7 +155,7 @@ Bridge.slnx
 │   ├── Services/
 │   │   ├── BridgeDataService.cs  Loads and caches JSON via HttpClient
 │   │   └── TreeFilterHelper.cs   Filter + ancestor-expansion logic
-│   ├── Training/                 Opening-bid exercises, session logic and mobile UI
+│   ├── Training/                 Independent bidding/play training, reviews and trainer mode
 │   └── wwwroot/data/
 │       ├── system.json        Generated from System_ania.html
 │       └── dwustronny.json    Generated from dwustronny_ania.html

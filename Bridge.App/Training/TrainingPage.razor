@@ -1,17 +1,85 @@
 @page "/trening"
 @using Bridge.App.Training
 @inject ITrainingProgressStore ProgressStore
+@inject ITrainingHistoryStore HistoryStore
+@inject ICustomTrainingStore CustomStore
+@inject TimeProvider TimeProvider
+@inject NavigationManager Navigation
 
-<PageTitle>Trening licytacji</PageTitle>
+<PageTitle>Trening brydżowy</PageTitle>
 
 <div class="training-page">
-    <h2 class="page-heading">Trening otwarcia</h2>
-    <p class="training-intro">Wybierz pierwszą odzywkę i sprawdź, dlaczego jest poprawna.</p>
+    <div class="training-header">
+        <div>
+            <h2 class="page-heading">@Heading</h2>
+            <p class="training-intro">@Description</p>
+        </div>
+        <a class="training-editor-link" href="trening/edytor">Tryb trenera</a>
+    </div>
 
-    <details class="training-rules">
-        <summary>Założenia treningu</summary>
-        <p>Uproszczony system naturalny: otwarcie w kolor od 12 PC, 1BA = 15–17 PC, 2BA = 20–21 PC, 2♣ = 22+ PC. Otwarcia w kolor wymagają odpowiedniej długości, a 1BA i 2BA zrównoważonego układu.</p>
-    </details>
+    <div class="training-catalogs" aria-label="Katalogi treningowe">
+        @foreach (TrainingCatalogInfo catalog in TrainingCatalog.All)
+        {
+            <button type="button" class="@CatalogClass(catalog.Id)" @onclick="() => StartCatalogAsync(catalog.Id)">
+                @catalog.Name
+            </button>
+        }
+        @if (_customExercises.Count > 0)
+        {
+            <button type="button" class="@CatalogClass("custom")" @onclick="StartCustomAsync">
+                Moje zadania (@_customExercises.Count)
+            </button>
+        }
+    </div>
+
+    <div class="training-tools">
+        <button type="button" class="training-tool" @onclick="StartReviewAsync" disabled="@(DueExercises.Count == 0)">
+            Powtórki (@DueExercises.Count)
+        </button>
+        <button type="button" class="training-tool" @onclick="ToggleStats">
+            @(_showStats ? "Ukryj statystyki" : "Statystyki")
+        </button>
+    </div>
+
+    @if (_showStats)
+    {
+        <section class="training-stats">
+            <h3>Statystyki odpowiedzi</h3>
+            @if (_history.Count == 0)
+            {
+                <p>Jeszcze nie ma zapisanych odpowiedzi.</p>
+            }
+            else
+            {
+                <div class="training-stats-scroll">
+                    <table>
+                        <thead>
+                            <tr><th>Temat</th><th>Próby</th><th>Poprawne</th><th>Skuteczność</th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach (TrainingTopicStats stat in TrainingHistoryAnalyzer.GetTopicStats(_history))
+                            {
+                                <tr>
+                                    <td>@stat.Topic</td>
+                                    <td>@stat.Attempts</td>
+                                    <td>@stat.Correct</td>
+                                    <td>@($"{stat.AccuracyPercent:0}%")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+    }
+
+    @if (!_reviewMode && !_customMode && _selectedCatalog is not null)
+    {
+        <details class="training-rules">
+            <summary>Założenia katalogu</summary>
+            <p>@_selectedCatalog.Assumptions</p>
+        </details>
+    }
 
     @if (_errorMessage is not null)
     {
@@ -44,14 +112,29 @@
         <progress max="@_session.ExerciseCount" value="@_session.Answers.Count" aria-label="Postęp treningu"></progress>
 
         <section class="training-card">
-            <span class="training-difficulty">@exercise.Difficulty</span>
+            <span class="training-difficulty">@exercise.Topic · @exercise.Difficulty</span>
             <h3>@exercise.Title</h3>
             <p>@exercise.Instruction</p>
-            <HandView Hand="exercise.Hand" />
+
+            @if (exercise.Auction.Count > 0)
+            {
+                <div class="training-auction">
+                    <strong>Licytacja:</strong> @string.Join(" → ", exercise.Auction)
+                </div>
+            }
+
+            @if (exercise.Deal is null)
+            {
+                <HandView Hand="exercise.Hand" />
+            }
+            else
+            {
+                <DealView Deal="exercise.Deal" />
+            }
 
             @if (!_session.HasAnsweredCurrent)
             {
-                <div class="training-options" aria-label="Dostępne odzywki">
+                <div class="training-options" aria-label="Dostępne odpowiedzi">
                     @foreach (string option in exercise.Options)
                     {
                         <button type="button" class="training-bid" @onclick="() => AnswerAsync(option)">@option</button>
@@ -84,18 +167,60 @@
 
 @code {
     private TrainingSession? _session;
+    private TrainingCatalogInfo? _selectedCatalog;
+    private IReadOnlyList<TrainingAnswer> _history = [];
+    private IReadOnlyList<TrainingExercise> _customExercises = [];
     private string? _errorMessage;
+    private bool _reviewMode;
+    private bool _customMode;
+    private bool _showStats;
+
+    private string Heading => _reviewMode ? "Powtórki" : _customMode ? "Moje zadania" : _selectedCatalog?.Name ?? "Trening";
+    private string Description => _reviewMode
+        ? "Zadania zaplanowane na podstawie Twoich wcześniejszych odpowiedzi."
+        : _customMode
+            ? "Własny zestaw zapisany w tej przeglądarce."
+            : _selectedCatalog?.Description ?? "Wybierz katalog i zacznij trening.";
+
+    private IReadOnlyList<TrainingExercise> AllExercises => TrainingCatalog.All
+        .SelectMany(catalog => catalog.Exercises)
+        .Concat(_customExercises)
+        .ToArray();
+
+    private IReadOnlyList<TrainingExercise> DueExercises => TrainingHistoryAnalyzer.GetDueExercises(
+        AllExercises,
+        _history,
+        TimeProvider.GetUtcNow());
 
     protected override async Task OnInitializedAsync()
     {
         try
         {
+            _history = await HistoryStore.LoadAsync();
+            _customExercises = await CustomStore.LoadAsync();
+
+            if (CustomRequested)
+            {
+                if (_customExercises.Count == 0)
+                    throw new InvalidDataException("Brak własnych zadań. Dodaj je najpierw w trybie trenera.");
+
+                _customMode = true;
+                _session = new TrainingSession(_customExercises, timeProvider: TimeProvider);
+                return;
+            }
+
             TrainingSessionState? savedState = await ProgressStore.LoadAsync();
-            _session = new TrainingSession(TrainingCatalog.OpeningBids, savedState);
+            if (savedState is null)
+            {
+                SetOpeningSession();
+                return;
+            }
+
+            RestoreSession(savedState);
         }
         catch (InvalidDataException)
         {
-            _session = new TrainingSession(TrainingCatalog.OpeningBids);
+            SetOpeningSession();
         }
         catch (Exception ex)
         {
@@ -103,13 +228,128 @@
         }
     }
 
+    private bool CustomRequested => new Uri(Navigation.Uri).Query
+        .TrimStart('?')
+        .Split('&', StringSplitOptions.RemoveEmptyEntries)
+        .Contains("catalog=custom", StringComparer.Ordinal);
+
+    private string CatalogClass(string id) =>
+        !_reviewMode && !_customMode && _selectedCatalog?.Id == id || _customMode && id == "custom"
+            ? "training-catalog active"
+            : "training-catalog";
+
+    private void SetOpeningSession()
+    {
+        _selectedCatalog = TrainingCatalog.Get("opening");
+        _reviewMode = false;
+        _customMode = false;
+        _session = new TrainingSession(_selectedCatalog!.Exercises, timeProvider: TimeProvider);
+    }
+
+    private void RestoreSession(TrainingSessionState savedState)
+    {
+        if (savedState.CatalogId == "review")
+        {
+            _reviewMode = true;
+            _customMode = false;
+            _selectedCatalog = null;
+            _session = new TrainingSession(ResolveExercises(savedState.ExerciseIds, AllExercises), savedState, TimeProvider);
+            return;
+        }
+
+        if (savedState.CatalogId == "custom")
+        {
+            _customMode = true;
+            _reviewMode = false;
+            _selectedCatalog = null;
+            _session = new TrainingSession(ResolveExercises(savedState.ExerciseIds, _customExercises), savedState, TimeProvider);
+            return;
+        }
+
+        _selectedCatalog = TrainingCatalog.Get(savedState.CatalogId)
+            ?? throw new InvalidDataException("Unknown training catalog.");
+        _reviewMode = false;
+        _customMode = false;
+        _session = new TrainingSession(
+            ResolveExercises(savedState.ExerciseIds, _selectedCatalog.Exercises),
+            savedState,
+            TimeProvider);
+    }
+
+    private static IReadOnlyList<TrainingExercise> ResolveExercises(
+        IReadOnlyList<string> exerciseIds,
+        IReadOnlyList<TrainingExercise> source)
+    {
+        if (exerciseIds is null || exerciseIds.Count == 0)
+            return source;
+
+        try
+        {
+            Dictionary<string, TrainingExercise> lookup = source.ToDictionary(exercise => exercise.Id);
+            return exerciseIds.Select(id => lookup[id]).ToArray();
+        }
+        catch (Exception ex) when (ex is KeyNotFoundException or ArgumentException)
+        {
+            throw new InvalidDataException("Saved exercises do not match the catalog.", ex);
+        }
+    }
+
+    private async Task StartCatalogAsync(string id)
+    {
+        TrainingCatalogInfo? catalog = TrainingCatalog.Get(id);
+        if (catalog is null)
+            return;
+
+        _selectedCatalog = catalog;
+        _reviewMode = false;
+        _customMode = false;
+        _session = new TrainingSession(catalog.Exercises, timeProvider: TimeProvider);
+        await SaveAsync();
+    }
+
+    private async Task StartCustomAsync()
+    {
+        if (_customExercises.Count == 0)
+        {
+            _errorMessage = "Najpierw dodaj własne zadania w trybie trenera.";
+            return;
+        }
+
+        _selectedCatalog = null;
+        _reviewMode = false;
+        _customMode = true;
+        _session = new TrainingSession(_customExercises, timeProvider: TimeProvider);
+        await SaveAsync();
+    }
+
+    private async Task StartReviewAsync()
+    {
+        IReadOnlyList<TrainingExercise> due = DueExercises;
+        if (due.Count == 0)
+            return;
+
+        _selectedCatalog = null;
+        _reviewMode = true;
+        _customMode = false;
+        _session = new TrainingSession(due, timeProvider: TimeProvider);
+        await SaveAsync();
+    }
+
     private async Task AnswerAsync(string option)
     {
         if (_session is null || _session.HasAnsweredCurrent || _session.IsCompleted)
             return;
 
-        _session.AnswerCurrent(option);
+        TrainingAnswer answer = _session.AnswerCurrent(option);
         await SaveAsync();
+        try
+        {
+            _history = await HistoryStore.AddAsync(answer);
+        }
+        catch (Exception ex)
+        {
+            _errorMessage = $"Nie udało się zapisać historii: {ex.Message}";
+        }
     }
 
     private async Task MoveNextAsync()
@@ -130,6 +370,8 @@
         await SaveAsync();
     }
 
+    private void ToggleStats() => _showStats = !_showStats;
+
     private async Task SaveAsync()
     {
         if (_session is null)
@@ -137,7 +379,11 @@
 
         try
         {
-            await ProgressStore.SaveAsync(_session.CreateSnapshot());
+            TrainingSessionState snapshot = _session.CreateSnapshot() with
+            {
+                CatalogId = _reviewMode ? "review" : _customMode ? "custom" : _selectedCatalog?.Id ?? "opening"
+            };
+            await ProgressStore.SaveAsync(snapshot);
             _errorMessage = null;
         }
         catch (Exception ex)

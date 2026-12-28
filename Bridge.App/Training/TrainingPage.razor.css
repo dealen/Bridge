@@ -148,7 +148,100 @@
     font-weight: 700;
 }
 
+.training-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.training-editor-link {
+    flex-shrink: 0;
+    padding: 0.55rem 0.75rem;
+    color: #1a3a5c;
+    background: #f4f8ff;
+    border: 1px solid #9db7d2;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.training-catalogs,
+.training-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+}
+
+.training-catalog,
+.training-tool {
+    min-height: 44px;
+    padding: 0.55rem 0.75rem;
+    color: #1a3a5c;
+    background: #f4f8ff;
+    border: 1px solid #bcd;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.training-catalog.active {
+    color: #fff;
+    background: #1b6ec2;
+    border-color: #1861ac;
+}
+
+.training-tool:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+
+.training-auction {
+    margin: 0.75rem 0;
+    padding: 0.65rem;
+    color: #1a3a5c;
+    background: #eef4fb;
+    border-radius: 6px;
+    overflow-wrap: anywhere;
+}
+
+.training-stats {
+    margin-bottom: 1rem;
+    padding: 1rem;
+    background: #f8fafc;
+    border: 1px solid #dce3ea;
+    border-radius: 8px;
+}
+
+.training-stats h3 {
+    margin-top: 0;
+    color: #1a3a5c;
+    font-size: 1.05rem;
+}
+
+.training-stats-scroll {
+    overflow-x: auto;
+}
+
+.training-stats table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+}
+
+.training-stats th,
+.training-stats td {
+    padding: 0.5rem;
+    border-bottom: 1px solid #dce3ea;
+    text-align: left;
+}
+
 @media (max-width: 480px) {
+    .training-header {
+        flex-direction: column;
+    }
+
     .training-card {
         padding: 0.875rem;
     }
